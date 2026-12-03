@@ -1078,6 +1078,33 @@ impl Cloud {
         )
     }
 
+    /// Pick `count` placed words to shine, the same for the same `seed`: from the heaviest
+    /// `3 * count` words with `top`, else from all of them. Fill copies never count. Returns
+    /// word texts, heaviest first.
+    #[must_use]
+    pub fn pick(&self, count: usize, top: bool, seed: u64) -> Vec<String> {
+        let mut words: Vec<&Word> = self
+            .placed
+            .iter()
+            .filter(|p| !p.copy)
+            .map(|p| &p.word)
+            .collect();
+        words.sort_by(|a, b| b.weight.total_cmp(&a.weight).then(a.text.cmp(&b.text)));
+        words.dedup_by(|a, b| a.text == b.text);
+        if top {
+            words.truncate(count.saturating_mul(3));
+        }
+        // A seed of its own, so the pick does not repeat the layout's draws.
+        let mut rng = Rng(seed ^ 0x5348_494E_4521_0000);
+        for i in (1..words.len()).rev() {
+            let j = (rng.next() % (i as u64 + 1)) as usize;
+            words.swap(i, j);
+        }
+        let mut picked: Vec<&Word> = words.into_iter().take(count).collect();
+        picked.sort_by(|a, b| b.weight.total_cmp(&a.weight).then(a.text.cmp(&b.text)));
+        picked.into_iter().map(|w| w.text.clone()).collect()
+    }
+
     /// Render a PNG with alpha at `scale` device px per canvas px.
     ///
     /// Transparent unless `background` is given. Every colour must be `#rrggbb`.

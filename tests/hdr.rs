@@ -68,3 +68,30 @@ fn the_gain_map_lights_shining_words_only() -> Result<()> {
     assert!(lit > 100, "only {lit} lit pixels");
     Ok(())
 }
+
+#[test]
+fn shine_pick_follows_the_seed_and_skips_fill_copies() -> Result<()> {
+    let source: Source = LIST.parse()?;
+    let options = Options {
+        width: 400,
+        height: 200,
+        vertical: 0.0,
+        ..Options::from_style(&source.style)
+    };
+    let cloud = wordcloud::generate(&source.words(), wordcloud::DEFAULT_FONT, &options, None)?;
+    assert_eq!(
+        cloud.pick(2, false, 7),
+        cloud.pick(2, false, 7),
+        "same seed, same pick"
+    );
+    assert_eq!(cloud.pick(2, false, 7).len(), 2);
+    assert_eq!(
+        cloud.pick(9, false, 7).len(),
+        4,
+        "at most every placed word once"
+    );
+    let seen: std::collections::BTreeSet<Vec<String>> =
+        (0..20).map(|seed| cloud.pick(1, false, seed)).collect();
+    assert!(seen.len() > 1, "different seeds pick different words");
+    Ok(())
+}

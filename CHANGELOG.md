@@ -3,7 +3,14 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow semver; a
 change that moves words for the same list and seed counts as breaking.
 
-## Unreleased
+## 3.5.0 - 2026-12-03
+
+### Added
+
+- `--shine-pick N`: each build lights N placed words, chosen by the seed (a daily seed, daily
+  new shining words); replaces the list's `shine`. `--shine-pool top|all`: from the 3N heaviest
+  words (default) or all. Action inputs `shine-pick` and `shine-pool`. **Library:**
+  `Cloud::pick`.
 
 ### Changed
 

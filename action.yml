@@ -24,6 +24,12 @@ inputs:
   shine-colour:
     description: Every word in this colour shines fully, a [colours] name or #rrggbb. Empty = only shine from the list.
     default: ""
+  shine-pick:
+    description: Each build lights this many words, chosen by the seed (a new seed, new words); replaces the list's shine. Empty = off.
+    default: ""
+  shine-pool:
+    description: Where shine-pick chooses from, top (the heaviest words) or all. Empty = top.
+    default: ""
   width:
     description: Canvas width in px. Empty = [style] width, else 800.
     default: ""
@@ -120,6 +126,8 @@ runs:
         WC_HDR: ${{ inputs.hdr }}
         WC_HDR_BOOST: ${{ inputs.hdr-boost }}
         WC_SHINE_COLOUR: ${{ inputs.shine-colour }}
+        WC_SHINE_PICK: ${{ inputs.shine-pick }}
+        WC_SHINE_POOL: ${{ inputs.shine-pool }}
         WC_WIDTH: ${{ inputs.width }}
         WC_HEIGHT: ${{ inputs.height }}
         WC_SEED: ${{ inputs.seed }}
@@ -137,6 +145,8 @@ runs:
         [ -n "$WC_HDR" ] && args+=(--hdr "$WC_HDR")
         [ -n "$WC_HDR_BOOST" ] && args+=(--hdr-boost "$WC_HDR_BOOST")
         [ -n "$WC_SHINE_COLOUR" ] && args+=(--shine-colour "$WC_SHINE_COLOUR")
+        [ -n "$WC_SHINE_PICK" ] && args+=(--shine-pick "$WC_SHINE_PICK")
+        [ -n "$WC_SHINE_POOL" ] && args+=(--shine-pool "$WC_SHINE_POOL")
         [ -n "$WC_WIDTH" ] && args+=(--width "$WC_WIDTH")
         [ -n "$WC_HEIGHT" ] && args+=(--height "$WC_HEIGHT")
         [ -n "$WC_SEED" ] && args+=(--seed "$WC_SEED")

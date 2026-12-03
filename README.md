@@ -93,6 +93,7 @@ same frames.
 ```sh
 wordcloud cloud.toml --hdr 1 --shine-colour accent    # cloud.jpg and cloud-dark.jpg
 wordcloud cloud.toml --hdr --hdr-boost 6
+wordcloud cloud.toml --hdr --shine-pick 4 --seed 7     # 4 of the heaviest words, by seed
 ```
 
 ```toml
@@ -108,7 +109,9 @@ from [shine](https://github.com/mborejdo/shine). On an HDR display (MacBook Pro,
 Chrome, Edge and Safari on an HDR monitor) the shining words glow up to `--hdr-boost` times
 brighter than white (default 4); everywhere else it is the plain cloud. The gain multiplies
 the colour, so light words on the dark background shine most; dark ink on white gains little.
-GitHub serves README images as they are, so it works on a profile. Sites that re-encode
+`--shine-pick N` lights N words chosen by the seed instead (from the 3N heaviest,
+`--shine-pool all` for any): with a daily seed, different words shine every day. GitHub serves
+README images as they are, so it works on a profile. Sites that re-encode
 uploads (LinkedIn, Teams) drop the gain map.
 
 ## Weights

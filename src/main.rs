@@ -37,6 +37,7 @@ Examples:
   wordcloud cloud.toml --gif --mp4 --seconds 3      cloud.gif and cloud.mp4 build up, both also dark
   wordcloud cloud.toml --font fonts/Inter.ttf       measured, packed and drawn in that font
   wordcloud cloud.toml --hdr --shine-colour accent  cloud.jpg: the accent words glow on HDR screens
+  wordcloud cloud.toml --hdr --shine-pick 4 --seed 7  4 words glow, a new seed picks new ones
 
 [style] and [semantic] in the word list set the same values; a flag beats both.
 The embed backend reads its API key, if any, from WORDCLOUD_EMBED_API_KEY.
@@ -75,6 +76,14 @@ struct Cli {
     /// (--shine-colour accent).
     #[arg(long, alias = "shine-color", value_name = "NAME")]
     shine_colour: Vec<String>,
+    /// Each build lights N words, chosen by the seed: a new seed, new shining words
+    /// (--shine-pick 4); replaces the list's `shine`.
+    #[arg(long, value_name = "N")]
+    shine_pick: Option<usize>,
+    /// Where --shine-pick chooses from: top (the 3N heaviest words) or all (--shine-pool all)
+    /// [default: top].
+    #[arg(long, value_name = "POOL", default_value = "top", hide_default_value = true, value_parser = ["top", "all"])]
+    shine_pool: String,
     /// Skip the dark variant (--no-dark).
     #[arg(long)]
     no_dark: bool,
@@ -226,6 +235,13 @@ fn run(cli: &Cli) -> Result<u8> {
         for word in source.words().iter().filter(|w| w.color == colour) {
             shine.insert(word.text.clone(), 1.0);
         }
+    }
+    if let Some(count) = cli.shine_pick {
+        shine = cloud
+            .pick(count, cli.shine_pool == "top", options.seed)
+            .into_iter()
+            .map(|text| (text, 1.0))
+            .collect();
     }
     write_outputs(cli, &cloud, options.seed, &shine)?;
     let copies = cloud.placed.iter().filter(|p| p.copy).count();
