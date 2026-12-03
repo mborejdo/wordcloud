@@ -3,6 +3,13 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow semver; a
 change that moves words for the same list and seed counts as breaking.
 
+## 3.4.1 - 2026-12-03
+
+### Changed
+
+- Releases ship a Linux binary only (x86_64). On other runners the action builds from source.
+  3.4.0 was tagged but never released (no macOS runner was free).
+
 ## 3.4.0 - 2026-12-03
 
 ### Added

@@ -82,7 +82,6 @@ runs:
         set -euo pipefail
         case "${RUNNER_OS}-${RUNNER_ARCH}" in
           Linux-X64) target=x86_64-unknown-linux-gnu ;;
-          macOS-ARM64) target=aarch64-apple-darwin ;;
           *) target="" ;;
         esac
         dir="${RUNNER_TEMP}/wordcloud-bin"
