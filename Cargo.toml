@@ -9,7 +9,6 @@ authors = ["Michael Borejdo <mborejdo@gmail.com>"]
 description = "Word clouds packed by glyph outlines on an Archimedean spiral, as transparent SVG and PNG, or built up as GIF and MP4."
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/mborejdo/wordcloud"
-homepage = "https://github.com/mborejdo/wordcloud"
 # Installed from git (cargo install --git) or as a release binary, never from crates.io.
 publish = false
 readme = "README.md"
