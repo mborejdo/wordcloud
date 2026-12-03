@@ -1121,7 +1121,12 @@ impl Cloud {
         let mask = image::GrayImage::from_raw(
             width,
             height,
-            gain.data().as_chunks::<4>().0.iter().map(|p| p[0]).collect(),
+            gain.data()
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .map(|p| p[0])
+                .collect(),
         )
         .context("gain raster size")?;
         let bg: Rgb = background.parse()?;
