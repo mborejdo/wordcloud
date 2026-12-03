@@ -3,6 +3,15 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow semver; a
 change that moves words for the same list and seed counts as breaking.
 
+## Unreleased
+
+### Changed
+
+- Dependencies: filmstrip v0.5.1, anyhow, clap, toml, cookie 0.18.3 (private cookie nonces could
+  repeat after a fork; wordcloud sends no cookies, but the HTTP client carries the crate). The
+  MP4, SVG and PNG are byte-identical; a GIF differs in a few pixels of its moving frames
+  (rounding), its last frame is identical.
+
 ## 3.4.1 - 2026-12-03
 
 ### Changed
