@@ -28,6 +28,7 @@ wordcloud cloud.toml --fill                # small copies of the lighter words f
 wordcloud cloud.toml --seed 7              # another layout; same list and seed, same cloud
 wordcloud cloud.toml --font Inter.otf      # another face, TTF or OTF
 wordcloud cloud.toml --gif --mp4           # the cloud building up, see Animation
+wordcloud cloud.toml --hdr --shine-colour accent   # cloud.jpg: accent words glow, see Shiny words
 wordcloud cloud.toml --explain             # every final weight and why
 ```
 
@@ -84,6 +85,31 @@ loops. The last frame is the static cloud. `--delay S` holds the empty canvas th
 `--once` writes a GIF that plays once and rests on the cloud (an MP4 loops only if its player
 does). `--fps` defaults to 15 for the GIF and 30 for the MP4. The same list and seed give the
 same frames.
+
+## Shiny words
+
+<img src="examples/cloud-dark.jpg" alt="The example cloud on dark; on an HDR screen the orange words glow" width="420">
+
+```sh
+wordcloud cloud.toml --hdr 1 --shine-colour accent    # cloud.jpg and cloud-dark.jpg
+wordcloud cloud.toml --hdr --hdr-boost 6
+```
+
+```toml
+[[tier]]
+weight = 10
+colour = "accent"
+shine = 1.0              # 0 to 1: how much the tier glows
+words = ["Kalsarikännit", { text = "Sisu", shine = 0.5 }]   # a word's own level wins
+```
+
+`--hdr` writes Ultra HDR JPEGs: the cloud on white or GitHub's dark background, plus a gain map
+from [shine](https://github.com/mborejdo/shine). On an HDR display (MacBook Pro, iPhone, Pixel,
+Chrome, Edge and Safari on an HDR monitor) the shining words glow up to `--hdr-boost` times
+brighter than white (default 4); everywhere else it is the plain cloud. The gain multiplies
+the colour, so light words on the dark background shine most; dark ink on white gains little.
+GitHub serves README images as they are, so it works on a profile. Sites that re-encode
+uploads (LinkedIn, Teams) drop the gain map.
 
 ## Weights
 

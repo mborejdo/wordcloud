@@ -3,6 +3,22 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow semver; a
 change that moves words for the same list and seed counts as breaking.
 
+## 3.4.0 - 2026-12-03
+
+### Added
+
+- Shiny words: `--hdr [SCALE]` writes `<stem>.jpg` and `<stem>-dark.jpg` as Ultra HDR JPEGs
+  whose gain map lights the words with `shine` (0 to 1, per tier or per word) on HDR displays.
+  `--hdr-boost X` sets the peak (default 4), `--shine-colour NAME` lights every word in a
+  colour. Action inputs `hdr`, `hdr-boost` and `shine-colour`.
+- **Library:** `Cloud::hdr` and `Source::shine` (feature `hdr`, on by default), via
+  [shine](https://github.com/mborejdo/shine) v0.1.0. `Tier`, `Entry` and `TierWord::Rich` gain
+  a `shine` field; a value written out field by field needs it. `Word` is unchanged.
+
+### Changed
+
+- Without `--hdr` the SVG and PNG output is byte-identical to 3.3.0.
+
 ## 3.3.0 - 2026-11-22
 
 ### Added

@@ -36,6 +36,7 @@ Examples:
   wordcloud cloud.toml --explain                    every final weight and why
   wordcloud cloud.toml --gif --mp4 --seconds 3      cloud.gif and cloud.mp4 build up, both also dark
   wordcloud cloud.toml --font fonts/Inter.ttf       measured, packed and drawn in that font
+  wordcloud cloud.toml --hdr --shine-colour accent  cloud.jpg: the accent words glow on HDR screens
 
 [style] and [semantic] in the word list set the same values; a flag beats both.
 The embed backend reads its API key, if any, from WORDCLOUD_EMBED_API_KEY.
@@ -62,6 +63,18 @@ struct Cli {
     /// Also write PNGs, at this many px per canvas px (--png 1).
     #[arg(long, value_name = "SCALE", num_args = 0..=1, default_missing_value = "2")]
     png: Option<f32>,
+    /// Also write Ultra HDR JPEGs, at this many px per canvas px: words with `shine` glow on HDR
+    /// displays (--hdr 1).
+    #[arg(long, value_name = "SCALE", num_args = 0..=1, default_missing_value = "2")]
+    hdr: Option<f32>,
+    /// Peak brightness of a fully shining word, in multiples of SDR white, 1 to 16
+    /// (--hdr-boost 6) [default: 4].
+    #[arg(long, value_name = "X", default_value = "4", hide_default_value = true)]
+    hdr_boost: f32,
+    /// Every word in this colour shines fully, a [colours] name or #rrggbb, repeatable
+    /// (--shine-colour accent).
+    #[arg(long, alias = "shine-color", value_name = "NAME")]
+    shine_colour: Vec<String>,
     /// Skip the dark variant (--no-dark).
     #[arg(long)]
     no_dark: bool,
@@ -207,7 +220,14 @@ fn run(cli: &Cli) -> Result<u8> {
 
     let started = std::time::Instant::now();
     let cloud = wordcloud::generate(&words, &font, &options, mask.as_ref())?;
-    write_outputs(cli, &cloud, options.seed)?;
+    let mut shine = source.shine();
+    for name in &cli.shine_colour {
+        let colour = source.color(Some(name));
+        for word in source.words().iter().filter(|w| w.color == colour) {
+            shine.insert(word.text.clone(), 1.0);
+        }
+    }
+    write_outputs(cli, &cloud, options.seed, &shine)?;
     let copies = cloud.placed.iter().filter(|p| p.copy).count();
     let fill = if copies > 0 {
         format!(" + {copies} fill copies")
@@ -254,9 +274,14 @@ fn print_explanation(
     }
 }
 
-/// Write the light SVG, the dark one unless `--no-dark`, and next to each a PNG with `--png`, a
-/// GIF with `--gif` and an MP4 with `--mp4`.
-fn write_outputs(cli: &Cli, cloud: &Cloud, seed: u64) -> Result<()> {
+/// Write the light SVG, the dark one unless `--no-dark`, and next to each a PNG with `--png`, an
+/// Ultra HDR JPEG with `--hdr`, a GIF with `--gif` and an MP4 with `--mp4`.
+fn write_outputs(
+    cli: &Cli,
+    cloud: &Cloud,
+    seed: u64,
+    shine: &std::collections::BTreeMap<String, f32>,
+) -> Result<()> {
     if let Some(dir) = cli.out.parent().filter(|d| !d.as_os_str().is_empty()) {
         std::fs::create_dir_all(dir).with_context(|| format!("create {}", dir.display()))?;
     }
@@ -280,6 +305,12 @@ fn write_outputs(cli: &Cli, cloud: &Cloud, seed: u64) -> Result<()> {
         } else {
             LIGHT_BACKGROUND
         };
+        if let Some(scale) = cli.hdr {
+            write(
+                &svg.with_extension("jpg"),
+                &cloud.hdr(scale, background, *dark, cli.hdr_boost, shine)?,
+            )?;
+        }
         let motion = |fps| Motion {
             fps: cli.fps.unwrap_or(fps),
             seconds: cli.seconds,

@@ -27,6 +27,8 @@ allow = [
     "0BSD",
     "CDLA-Permissive-2.0",
     "Unlicense",
+    # jpeg-encoder (shine's JPEG writer) derives from the Independent JPEG Group's code.
+    "IJG",
 ]
 confidence-threshold = 0.9
 
@@ -34,5 +36,5 @@ confidence-threshold = 0.9
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-# filmstrip, the GIF and MP4 writers, by tag.
-allow-git = ["https://github.com/mborejdo/flipcard"]
+# filmstrip (GIF, MP4) and shine (Ultra HDR JPEG), by tag.
+allow-git = ["https://github.com/mborejdo/flipcard", "https://github.com/mborejdo/shine"]

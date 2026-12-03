@@ -1082,6 +1082,70 @@ impl Cloud {
     ///
     /// Transparent unless `background` is given. Every colour must be `#rrggbb`.
     pub fn png(&self, scale: f32, background: Option<&str>, dark: bool) -> Result<Vec<u8>> {
+        let pixmap = self.raster(scale, background, |placed| {
+            Ok(placed.fill(dark).parse::<Rgb>()?)
+        })?;
+        pixmap.encode_png().context("encode png")
+    }
+
+    /// Render an Ultra HDR JPEG at `scale` device px per canvas px: the cloud on `background`
+    /// (`#rrggbb`, a JPEG has no alpha) plus a gain map in which each word glows by its
+    /// level in `shine` (word text to 0..1, see [`crate::Source::shine`]), up to `boost`
+    /// times SDR white (1 to 16). Fill copies glow like their word. On SDR displays it is the
+    /// plain cloud.
+    #[cfg(feature = "hdr")]
+    pub fn hdr(
+        &self,
+        scale: f32,
+        background: &str,
+        dark: bool,
+        boost: f32,
+        shine: &std::collections::BTreeMap<String, f32>,
+    ) -> Result<Vec<u8>> {
+        let colour = self.raster(scale, Some(background), |placed| {
+            Ok(placed.fill(dark).parse::<Rgb>()?)
+        })?;
+        let gain = self.raster(scale, Some("#000000"), |placed| {
+            let level = shine.get(&placed.word.text).copied().unwrap_or(0.0);
+            let v = (level.clamp(0.0, 1.0) * 255.0).round() as u8;
+            Ok(Rgb {
+                red: v,
+                green: v,
+                blue: v,
+            })
+        })?;
+        let (width, height) = (colour.width(), colour.height());
+        // Both pixmaps are opaque, so premultiplied RGBA is plain RGBA.
+        let rgba = image::RgbaImage::from_raw(width, height, colour.data().to_vec())
+            .context("colour raster size")?;
+        let mask = image::GrayImage::from_raw(
+            width,
+            height,
+            gain.data().as_chunks::<4>().0.iter().map(|p| p[0]).collect(),
+        )
+        .context("gain raster size")?;
+        let bg: Rgb = background.parse()?;
+        let out = shine::shine(
+            &rgba,
+            &shine::Options {
+                boost,
+                background: [bg.red, bg.green, bg.blue],
+                glow: shine::Glow::Mask(mask),
+                soften: 0.0,
+                quality: 92,
+            },
+        )
+        .map_err(|e| anyhow::anyhow!("hdr jpeg: {e}"))?;
+        Ok(out.jpeg)
+    }
+
+    /// Fill every placed word with the colour `fill` gives it, on `background` or transparent.
+    fn raster(
+        &self,
+        scale: f32,
+        background: Option<&str>,
+        fill: impl Fn(&Placed) -> Result<Rgb>,
+    ) -> Result<Pixmap> {
         let (width, height) = (
             (self.width as f32 * scale).round() as u32,
             (self.height as f32 * scale).round() as u32,
@@ -1094,7 +1158,7 @@ impl Cloud {
             ));
         }
         for placed in &self.placed {
-            let rgb: Rgb = placed.fill(dark).parse()?;
+            let rgb = fill(placed)?;
             let mut paint = Paint::default();
             paint.set_color_rgba8(rgb.red, rgb.green, rgb.blue, 255);
             paint.anti_alias = true;
@@ -1108,7 +1172,7 @@ impl Cloud {
                 );
             }
         }
-        pixmap.encode_png().context("encode png")
+        Ok(pixmap)
     }
 }
 

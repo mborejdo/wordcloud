@@ -15,6 +15,15 @@ inputs:
   png:
     description: Write PNGs at this many px per canvas px. Empty = none.
     default: "2"
+  hdr:
+    description: Write Ultra HDR JPEGs (<stem>.jpg, <stem>-dark.jpg) at this many px per canvas px; words with shine glow on HDR displays. Empty = none.
+    default: ""
+  hdr-boost:
+    description: Peak brightness of a fully shining word, in multiples of SDR white (1 to 16). Empty = 4.
+    default: ""
+  shine-colour:
+    description: Every word in this colour shines fully, a [colours] name or #rrggbb. Empty = only shine from the list.
+    default: ""
   width:
     description: Canvas width in px. Empty = [style] width, else 800.
     default: ""
@@ -109,6 +118,9 @@ runs:
         WC_WORDLIST: ${{ inputs.wordlist }}
         WC_OUT: ${{ inputs.out }}
         WC_PNG: ${{ inputs.png }}
+        WC_HDR: ${{ inputs.hdr }}
+        WC_HDR_BOOST: ${{ inputs.hdr-boost }}
+        WC_SHINE_COLOUR: ${{ inputs.shine-colour }}
         WC_WIDTH: ${{ inputs.width }}
         WC_HEIGHT: ${{ inputs.height }}
         WC_SEED: ${{ inputs.seed }}
@@ -123,6 +135,9 @@ runs:
         set -euo pipefail
         args=("$WC_WORDLIST" --out "$WC_OUT")
         [ -n "$WC_PNG" ] && args+=(--png "$WC_PNG")
+        [ -n "$WC_HDR" ] && args+=(--hdr "$WC_HDR")
+        [ -n "$WC_HDR_BOOST" ] && args+=(--hdr-boost "$WC_HDR_BOOST")
+        [ -n "$WC_SHINE_COLOUR" ] && args+=(--shine-colour "$WC_SHINE_COLOUR")
         [ -n "$WC_WIDTH" ] && args+=(--width "$WC_WIDTH")
         [ -n "$WC_HEIGHT" ] && args+=(--height "$WC_HEIGHT")
         [ -n "$WC_SEED" ] && args+=(--seed "$WC_SEED")

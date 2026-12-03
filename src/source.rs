@@ -97,6 +97,9 @@ pub struct Tier {
     /// `color`). Default: `ink`.
     #[serde(default, rename = "colour", alias = "color")]
     pub color: Option<String>,
+    /// How much every word of the tier shines in the HDR JPEG, 0 to 1 (`--hdr`). Default: 0.
+    #[serde(default)]
+    pub shine: Option<f32>,
     /// The words.
     pub words: Vec<TierWord>,
 }
@@ -117,6 +120,9 @@ pub enum TierWord {
         /// Texts the fill copies take instead of the word: `Linux` -> `Debian`, `Alpine`.
         #[serde(default)]
         variants: Vec<String>,
+        /// How much this word shines, 0 to 1; overrides the tier's.
+        #[serde(default)]
+        shine: Option<f32>,
     },
 }
 
@@ -137,6 +143,9 @@ pub struct Entry {
     /// Texts the fill copies take instead of the word.
     #[serde(default)]
     pub variants: Vec<String>,
+    /// How much this word shines in the HDR JPEG, 0 to 1. Default: 0.
+    #[serde(default)]
+    pub shine: Option<f32>,
 }
 
 impl FromStr for Source {
@@ -190,6 +199,7 @@ impl Source {
                         text,
                         related,
                         variants,
+                        ..
                     } => (text.clone(), related.clone(), variants.clone()),
                 };
                 Word {
@@ -211,6 +221,27 @@ impl Source {
             variants: entry.variants.clone(),
         });
         tiers.chain(extra).collect()
+    }
+
+    /// How much each word shines in the HDR JPEG ([`crate::Cloud::hdr`]), by word text: from
+    /// `shine` on the word, else on its tier. Words that do not shine are left out; levels are
+    /// clamped to 0 to 1.
+    #[must_use]
+    pub fn shine(&self) -> BTreeMap<String, f32> {
+        let tiers = self.tiers.iter().flat_map(|tier| {
+            tier.words.iter().map(move |word| match word {
+                TierWord::Plain(text) => (text, tier.shine),
+                TierWord::Rich { text, shine, .. } => (text, shine.or(tier.shine)),
+            })
+        });
+        let extra = self.extra.iter().map(|e| (&e.text, e.shine));
+        tiers
+            .chain(extra)
+            .filter_map(|(text, level)| {
+                let level = level?.clamp(0.0, 1.0);
+                (level > 0.0).then(|| (text.clone(), level))
+            })
+            .collect()
     }
 
     /// Find mistakes in the word list: empty and duplicate (case-insensitive) words, colours
